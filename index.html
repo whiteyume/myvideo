@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>귤콩이 영상관</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF6E5; --surface: #FFFFFF; --ink: #4A3426; --muted: #8C6E5A;
+    --line: #FFD9A8; --accent: #FF8A2B; --accent-ink: #FFFFFF; --danger: #E5484D;
+    --sky: #BFE6FF; --pink: #FFC7D3; --dot: rgba(255,170,90,.18);
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #2A2140; --surface: #3A2F55; --ink: #FFF1E0; --muted: #D8C3E8;
+      --line: #5A4B7D; --accent: #FFA552; --accent-ink: #2A1A0A; --danger: #FF8A8A;
+      --sky: #4A5C9A; --pink: #7A4A6E; --dot: rgba(255,230,150,.12);
+      color-scheme: dark;
+    }
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { height: 100%; }
+  body {
+    margin: 0; min-height: 100%; color: var(--ink);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 18%, transparent 19%);
+    background-size: 28px 28px;
+    font-family: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 18px; line-height: 1.5;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  header {
+    max-width: 1200px; margin: 0 auto; padding: 18px 20px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mascot { width: 64px; height: 64px; flex: none; object-fit: contain; }
+  .brand .mascot { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+  header h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 400; color: var(--accent); line-height: 1.1; }
+  header .repo { color: var(--muted); font-size: 0.8rem; }
+
+  .btn {
+    border: 2px solid var(--line); background: var(--surface); border-radius: 999px;
+    padding: 8px 16px; cursor: pointer; font-size: 1rem;
+  }
+  .btn.small { font-size: 0.8rem; padding: 6px 12px; color: var(--muted); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.danger { color: var(--danger); }
+
+  main {
+    max-width: 1200px; margin: 0 auto; padding: 12px 20px 40px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .stage {
+    background: #1E1530; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9;
+    display: grid; place-items: center; border: 6px solid var(--surface);
+    box-shadow: 0 0 0 4px var(--line);
+  }
+  .stage video { width: 100%; height: 100%; display: block; background: #000; }
+  .stage .placeholder { color: #FFE7C7; text-align: center; padding: 20px; font-size: 1.3rem; }
+  .stage .placeholder .mascot { width: 110px; height: 110px; display: block; margin: 0 auto 8px; }
+  .now { margin-top: 14px; }
+  .now h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.2; font-weight: 400; word-break: break-all; }
+  .now p { margin: 2px 0 0; color: var(--muted); font-size: 1rem; }
+
+  aside { display: flex; flex-direction: column; gap: 16px; }
+  .drop {
+    border: 3px dashed var(--accent); border-radius: 24px; padding: 20px; text-align: center;
+    background: var(--sky); cursor: pointer; transition: transform .15s;
+  }
+  .drop.over { transform: scale(1.03); }
+  .drop strong { display: block; font-weight: 400; font-size: 1.3rem; }
+  .drop span { color: var(--ink); opacity: .75; font-size: 0.95rem; }
+  .progress { height: 12px; border-radius: 6px; background: var(--surface); overflow: hidden; margin-top: 12px; display: none; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+  .list { background: var(--surface); border: 3px solid var(--line); border-radius: 24px; overflow: hidden; }
+  .list h3 { margin: 0; padding: 14px 18px; font-size: 1.2rem; font-weight: 400; background: var(--pink); display: flex; justify-content: space-between; }
+  .list h3 small { font-size: 1rem; }
+  .list ul { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+  .list li { display: flex; align-items: center; border-bottom: 2px dotted var(--line); }
+  .list li:last-child { border-bottom: none; }
+  .list li button.item {
+    flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 14px 18px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; font-size: 1.1rem;
+  }
+  .list li button.item::before { content: "▶"; color: var(--accent); font-size: .8rem; }
+  .list li button.item .n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list li button.item .s { color: var(--muted); font-size: 0.8rem; }
+  .list li.active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .list li.active .n { color: var(--accent); }
+  .list li .del { background: none; border: none; color: var(--muted); padding: 12px 16px; cursor: pointer; font-size: 1.3rem; }
+  .list li .del:hover { color: var(--danger); }
+  .empty { padding: 22px 18px; color: var(--muted); font-size: 1.05rem; }
+
+  .msg { font-size: 1rem; padding: 12px 16px; border-radius: 16px; background: var(--surface); border: 2px solid var(--line); display: none; }
+  .msg.err { color: var(--danger); }
+
+  dialog {
+    border: 3px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink);
+    width: min(460px, calc(100% - 32px)); padding: 22px;
+  }
+  dialog::backdrop { background: rgba(40, 20, 10, .5); }
+  dialog h2 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 400; }
+  dialog p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; font-family: system-ui, sans-serif; }
+  dialog label { display: block; font-size: 1rem; margin: 12px 0 4px; }
+  dialog input { width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); font-family: system-ui, sans-serif; font-size: .95rem; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="char-slot"><svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><rect x="48" y="10" width="5" height="14" rx="2.5" fill="#8A5A2E"/><path d="M52 20 q8-14 24-10 q-8 14-24 10z" fill="#5DBB63"/><circle cx="50" cy="58" r="36" fill="#FFA63D"/><circle cx="38" cy="45" r="6" fill="#FFC47A" opacity=".7"/><circle cx="38" cy="56" r="4.5" fill="#3A2A1A"/><circle cx="62" cy="56" r="4.5" fill="#3A2A1A"/><circle cx="39.5" cy="54.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="54.5" r="1.5" fill="#fff"/><path d="M44 66 q6 6 12 0" stroke="#3A2A1A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="29" cy="66" rx="6" ry="4" fill="#FF7A8A" opacity=".55"/><ellipse cx="71" cy="66" rx="6" ry="4" fill="#FF7A8A" opacity=".55"/></svg></span>
+    <div>
+      <h1>귤콩이 영상관</h1>
+      <div class="repo" id="repoLabel"></div>
+    </div>
+  </div>
+  <button class="btn small" id="openSettings">어른 설정</button>
+</header>
+
+<main>
+  <section>
+    <div class="stage" id="stage">
+      <div class="placeholder" id="placeholder"><span class="char-slot"><svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><rect x="48" y="10" width="5" height="14" rx="2.5" fill="#8A5A2E"/><path d="M52 20 q8-14 24-10 q-8 14-24 10z" fill="#5DBB63"/><circle cx="50" cy="58" r="36" fill="#FFA63D"/><circle cx="38" cy="45" r="6" fill="#FFC47A" opacity=".7"/><circle cx="38" cy="56" r="4.5" fill="#3A2A1A"/><circle cx="62" cy="56" r="4.5" fill="#3A2A1A"/><circle cx="39.5" cy="54.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="54.5" r="1.5" fill="#fff"/><path d="M44 66 q6 6 12 0" stroke="#3A2A1A" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="29" cy="66" rx="6" ry="4" fill="#FF7A8A" opacity=".55"/><ellipse cx="71" cy="66" rx="6" ry="4" fill="#FF7A8A" opacity=".55"/></svg></span>보고 싶은 영상을 골라 봐!</div>
+      <video id="player" controls playsinline hidden></video>
+    </div>
+    <div class="now" id="now" hidden>
+      <h2 id="nowTitle"></h2>
+      <p id="nowMeta"></p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="영상 업로드">
+      <strong id="dropTitle">📮 영상 올리기</strong>
+      <span id="dropHint">여기를 눌러서 영상을 골라 줘</span>
+      <div class="progress" id="progress"><i></i></div>
+      <input type="file" id="file" accept="video/*" hidden>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="list">
+      <h3>🍊 내 영상들 <small id="count"></small></h3>
+      <ul id="list"></ul>
+    </div>
+  </aside>
+</main>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>어른 설정 (GitHub 연결)</h2>
+    <p>토큰은 이 브라우저에만 저장되고 GitHub 외에는 어디에도 전송되지 않아요. 저장소 하나에 Contents 읽기/쓰기 권한만 준 Fine-grained 토큰을 쓰세요.</p>
+    <label for="owner">사용자 이름 (owner)</label>
+    <input id="owner" autocomplete="off" placeholder="예: myname">
+    <label for="repo">저장소 이름</label>
+    <input id="repo" autocomplete="off" placeholder="예: my-videos">
+    <label for="token">액세스 토큰</label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div class="row">
+      <button class="btn danger" value="clear" id="clearToken">토큰 지우기</button>
+      <button class="btn" value="cancel">취소</button>
+      <button class="btn primary" value="save" id="saveSettings">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// ===== 설정: GitHub Pages에서는 자동으로 감지돼요. 직접 지정하려면 채워 넣으세요. =====
+const CONFIG = { owner: '', repo: '', branch: '', folder: 'videos', maxMB: 95 };
+const CHARACTER_IMAGE = 'images/character.png'; // 직접 가진 캐릭터 그림을 이 경로에 넣으면 귤콩이 대신 보여요
+const VIDEO_EXT = /\.(mp4|webm|m4v|mov|ogv|ogg)$/i;
+
+const $ = id => document.getElementById(id);
+const store = {
+  get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+  set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} }
+};
+
+function detectRepo() {
+  let owner = CONFIG.owner || store.get('gh_owner');
+  let repo = CONFIG.repo || store.get('gh_repo');
+  const host = location.hostname;
+  if ((!owner || !repo) && host.endsWith('.github.io')) {
+    owner = owner || host.replace('.github.io', '');
+    const seg = location.pathname.split('/').filter(Boolean)[0];
+    repo = repo || (seg && !seg.includes('.') ? seg : `${owner}.github.io`);
+  }
+  return { owner, repo };
+}
+
+
+
+
+
+let { owner, repo } = detectRepo();
+let token = store.get('gh_token');
+let videos = [];
+let current = null;
+const localBlobs = {}; // 방금 올린 영상은 Pages 배포 전에도 바로 재생
+
+const isPages = location.hostname.endsWith('.github.io');
+const apiBase = () => `https://api.github.com/repos/${owner}/${repo}/contents/${CONFIG.folder}`;
+const headers = () => ({
+  Accept: 'application/vnd.github+json',
+  ...(token ? { Authorization: `Bearer ${token}` } : {})
+});
+
+function showMsg(text, isErr = false) {
+  const m = $('msg');
+  m.textContent = text; m.className = 'msg' + (isErr ? ' err' : ''); m.style.display = text ? 'block' : 'none';
+}
+function fmtSize(b) {
+  if (b > 1048576) return (b / 1048576).toFixed(1) + 'MB';
+  return Math.max(1, Math.round(b / 1024)) + 'KB';
+}
+function refreshLabels() {
+  $('repoLabel').textContent = owner && repo ? `${owner}/${repo}` : '저장소가 설정되지 않았어요';
+  $('dropTitle').textContent = token ? '📮 영상 올리기' : '📮 영상 올리기는 어른이 설정해 줘야 해';
+}
+
+async function loadList() {
+  if (!owner || !repo) {
+    renderList(); showMsg('설정에서 GitHub 사용자 이름과 저장소를 입력하세요.'); return;
+  }
+  try {
+    const ref = CONFIG.branch ? `?ref=${encodeURIComponent(CONFIG.branch)}` : '';
+    const r = await fetch(apiBase() + ref + (ref ? '&' : '?') + 't=' + Date.now(), { headers: headers() });
+    if (r.status === 404) { videos = []; renderList(); return; }
+    if (r.status === 403) throw new Error('GitHub API 요청 한도를 넘었어요. 토큰을 설정하거나 잠시 후 다시 시도하세요.');
+    if (!r.ok) throw new Error(`목록을 불러오지 못했어요 (${r.status}).`);
+    const data = await r.json();
+    videos = data.filter(f => f.type === 'file' && VIDEO_EXT.test(f.name))
+                 .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    renderList();
+  } catch (e) { showMsg(e.message, true); }
+}
+
+function renderList() {
+  const ul = $('list');
+  ul.innerHTML = '';
+  $('count').textContent = videos.length ? `${videos.length}개` : '';
+  if (!videos.length) {
+    ul.innerHTML = '<li class="empty">아직 영상이 없어. 첫 영상을 올려 볼까?</li>';
+    return;
+  }
+  for (const v of videos) {
+    const li = document.createElement('li');
+    if (current && current.path === v.path) li.className = 'active';
+    const b = document.createElement('button');
+    b.className = 'item';
+    b.innerHTML = `<span class="n"></span><span class="s">${fmtSize(v.size)}</span>`;
+    b.querySelector('.n').textContent = v.name;
+    b.onclick = () => play(v);
+    li.appendChild(b);
+    if (token) {
+      const d = document.createElement('button');
+      d.className = 'del'; d.title = '삭제'; d.setAttribute('aria-label', `${v.name} 삭제`);
+      d.textContent = '×';
+      d.onclick = () => removeVideo(v);
+      li.appendChild(d);
+    }
+    ul.appendChild(li);
+  }
+}
+
+function play(v) {
+  current = v;
+  const p = $('player');
+  const pagesUrl = `${CONFIG.folder}/${encodeURIComponent(v.name)}`;
+  const sources = [localBlobs[v.path], isPages ? pagesUrl : null, v.download_url].filter(Boolean);
+  let i = 0;
+  p.onerror = () => {
+    i++;
+    if (i < sources.length) { p.src = sources[i]; p.play().catch(() => {}); }
+    else showMsg('영상을 재생할 수 없어요. 방금 올렸다면 GitHub Pages 배포가 끝날 때까지 1~2분 기다린 뒤 새로고침하세요.', true);
+  };
+  p.src = sources[0];
+  p.hidden = false; $('placeholder').hidden = true;
+  $('now').hidden = false;
+  $('nowTitle').textContent = v.name.replace(VIDEO_EXT, '');
+  $('nowMeta').textContent = fmtSize(v.size);
+  p.play().catch(() => {});
+  showMsg('');
+  renderList();
+}
+
+function readBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(new Error('파일을 읽지 못했어요.'));
+    r.readAsDataURL(file);
+  });
+}
+
+function safeName(name) {
+  const clean = name.normalize('NFC').replace(/[\\/:*?"<>|#%]/g, '_').replace(/\s+/g, '_');
+  if (!videos.some(v => v.name === clean)) return clean;
+  return clean.replace(/(\.[^.]+)$/, `_${Date.now()}$1`);
+}
+
+async function upload(file) {
+  if (!token) { openSettings(); return; }
+  if (!owner || !repo) { openSettings(); return; }
+  if (!file.type.startsWith('video/') && !VIDEO_EXT.test(file.name)) { showMsg('영상 파일만 올릴 수 있어요.', true); return; }
+  if (file.size > CONFIG.maxMB * 1048576) { showMsg(`${CONFIG.maxMB}MB보다 큰 파일은 GitHub에 올릴 수 없어요. 용량을 줄여서 다시 시도하세요.`, true); return; }
+
+  const name = safeName(file.name);
+  const path = `${CONFIG.folder}/${name}`;
+  const bar = $('progress'), fill = bar.querySelector('i');
+  bar.style.display = 'block'; fill.style.width = '0%';
+  $('dropHint').textContent = `${name} 올리는 중…`;
+  showMsg('');
+
+  try {
+    const content = await readBase64(file);
+    const result = await new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open('PUT', `https://api.github.com/repos/${owner}/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`);
+      Object.entries(headers()).forEach(([k, v]) => x.setRequestHeader(k, v));
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.upload.onprogress = e => { if (e.lengthComputable) fill.style.width = (e.loaded / e.total * 100) + '%'; };
+      x.onload = () => {
+        if (x.status >= 200 && x.status < 300) res(JSON.parse(x.responseText));
+        else if (x.status === 401) rej(new Error('토큰이 올바르지 않아요. 설정에서 다시 입력하세요.'));
+        else if (x.status === 403 || x.status === 404) rej(new Error('이 저장소에 쓸 권한이 없어요. 토큰의 Contents 쓰기 권한을 확인하세요.'));
+        else rej(new Error(`업로드하지 못했어요 (${x.status}).`));
+      };
+      x.onerror = () => rej(new Error('네트워크 오류로 업로드하지 못했어요.'));
+      x.send(JSON.stringify({
+        message: `Upload ${name}`, content,
+        ...(CONFIG.branch ? { branch: CONFIG.branch } : {})
+      }));
+    });
+    const item = { ...result.content, type: 'file' };
+    localBlobs[item.path] = URL.createObjectURL(file);
+    videos.push(item);
+    videos.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    play(item);
+    showMsg('🎉 올렸어! 다른 기기에서는 조금 뒤에 볼 수 있어.');
+  } catch (e) {
+    showMsg(e.message, true);
+  } finally {
+    bar.style.display = 'none';
+    $('dropHint').textContent = '여기를 눌러서 영상을 골라 줘';
+  }
+}
+
+async function removeVideo(v) {
+  if (!confirm(`“${v.name}”을(를) 삭제할까요? 되돌릴 수 없어요.`)) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${v.path.split('/').map(encodeURIComponent).join('/')}`, {
+      method: 'DELETE',
+      headers: { ...headers(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Delete ${v.name}`, sha: v.sha, ...(CONFIG.branch ? { branch: CONFIG.branch } : {}) })
+    });
+    if (!r.ok) throw new Error(`삭제하지 못했어요 (${r.status}).`);
+    videos = videos.filter(x => x.path !== v.path);
+    if (current && current.path === v.path) {
+      current = null; const p = $('player'); p.pause(); p.removeAttribute('src'); p.hidden = true;
+      $('placeholder').hidden = false; $('now').hidden = true;
+    }
+    renderList();
+    showMsg('삭제했어요.');
+  } catch (e) { showMsg(e.message, true); }
+}
+
+// 업로드 영역
+const drop = $('drop'), fileInput = $('file');
+drop.onclick = () => token ? fileInput.click() : openSettings();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.click(); } };
+fileInput.onchange = () => { if (fileInput.files[0]) upload(fileInput.files[0]); fileInput.value = ''; };
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) upload(f); });
+
+// 설정
+function openSettings() {
+  $('owner').value = owner || ''; $('repo').value = repo || ''; $('token').value = token || '';
+  $('settings').showModal();
+}
+$('openSettings').onclick = openSettings;
+$('settings').addEventListener('close', () => {
+  const action = $('settings').returnValue;
+  if (action === 'save') {
+    owner = $('owner').value.trim(); repo = $('repo').value.trim(); token = $('token').value.trim();
+    store.set('gh_owner', owner); store.set('gh_repo', repo); store.set('gh_token', token);
+  } else if (action === 'clear') {
+    token = ''; store.set('gh_token', '');
+  } else return;
+
+
+
+
+
+
+  refreshLabels(); loadList();
+});
+
+// 캐릭터 이미지가 있으면 교체
+(() => {
+  const img = new Image();
+  img.onload = () => document.querySelectorAll('.char-slot').forEach(slot => {
+    const el = img.cloneNode(); el.className = 'mascot'; el.alt = ''; slot.replaceChildren(el);
+  });
+  img.src = CHARACTER_IMAGE;
+})();
+
+refreshLabels();
+loadList();
+</script>
+</body>
+</html>
+
+
